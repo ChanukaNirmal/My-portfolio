@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Project preview placeholder">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12161c"/>
+      <stop offset="1" stop-color="#1c2330"/>
+    </linearGradient>
+    <pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#2a333f" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <rect width="1200" height="800" fill="url(#p)" opacity=".55"/>
+  <g transform="translate(600 360)" text-anchor="middle" font-family="Arial, sans-serif">
+    <circle r="58" fill="none" stroke="#c9f66b" stroke-width="2" opacity=".8"/>
+    <path d="M-18 10 L0 -24 L18 10 Z" fill="#c9f66b" opacity=".9"/>
+    <text y="96" fill="#e8ecf1" font-size="30" font-weight="700" letter-spacing="4">PROJECT PREVIEW</text>
+    <text y="132" fill="#8a94a3" font-size="18" letter-spacing="2">ADD A THUMBNAIL IN THE ADMIN PORTAL</text>
+  </g>
+</svg>

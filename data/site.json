@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05T06:53:15.788Z",
+  "site": {
+    "title": "Chanuka Senevirathna — Software Engineer, UI/UX Designer & Video Editor",
+    "description": "Sri Lanka-based software engineer, UI/UX designer and professional video editor. I build digital products end to end — from the first wireframe to the final cut.",
+    "url": "https://chanukanirmal.github.io/My-portfolio/",
+    "ogImage": "assets/img/profile.jpg"
+  },
+  "profile": {
+    "name": "Chanuka Senevirathna",
+    "firstName": "Chanuka",
+    "roles": [
+      "Software Engineer",
+      "UI / UX Designer",
+      "Video Editor"
+    ],
+    "eyebrow": "Software · Interfaces · Motion",
+    "headline": [
+      "Software,",
+      "interfaces &",
+      "motion."
+    ],
+    "tagline": "I build digital products end to end — then tell their story on screen.",
+    "intro": "I'm Chanuka — a software engineer, UI/UX designer and professional video editor from Sri Lanka. I turn ideas into products people can use, then into stories people remember.",
+    "availability": "Open for freelance & full-time",
+    "location": "Ruwanwella, Sri Lanka",
+    "timezone": "Asia/Colombo",
+    "email": "chanukanirmal899@gmail.com",
+    "phone": "+94 71 895 0143",
+    "phoneHref": "+94718950143",
+    "avatar": "assets/img/profile.jpg",
+    "resume": "",
+    "socials": [
+      {
+        "label": "GitHub",
+        "icon": "github",
+        "url": "https://github.com/ChanukaNirmal"
+      },
+      {
+        "label": "LinkedIn",
+        "icon": "linkedin",
+        "url": "https://www.linkedin.com/in/chanuka-senevirathna-ba50a9266/"
+      },
+      {
+        "label": "Facebook",
+        "icon": "facebook",
+        "url": "https://www.facebook.com/profile.php?id=61556301222591&mibextid=ZbWKwL"
+      }
+    ]
+  },
+  "stats": [
+    {
+      "value": "7+",
+      "label": "Years in video production",
+      "note": "Editing, motion & color"
+    },
+    {
+      "value": "1000+",
+      "label": "Video ads delivered",
+      "note": "Through CC VIDEO"
+    },
+    {
+      "value": "2+",
+      "label": "Years building for the web",
+      "note": "Front to back"
+    },
+    {
+      "value": "3",
+      "label": "Disciplines, one workflow",
+      "note": "Code · Design · Motion"
+    }
+  ],
+  "about": {
+    "headline": "Half engineer, half designer, full-time storyteller.",
+    "paragraphs": [
+      "I'm a Sri Lanka-based software engineer and UI/UX designer who also runs CC VIDEO Advertising — a video production studio I founded in 2019. That mix means I don't just hand off designs: I ship them, then tell their story on screen.",
+      "On the engineering side, I build responsive, dependable web apps — from student attendance platforms to creator-commerce sites. On the design side, I work in Figma shaping interfaces, design systems and prototypes that feel effortless to use.",
+      "With over seven years of editing and more than a thousand ads produced, I bring a director's eye to everything: pacing, hierarchy and the small details that make people care."
+    ],
+    "principles": [
+      "Clarity over decoration",
+      "Ship it, then refine it",
+      "Sound is half the picture"
+    ]
+  },
+  "skills": [
+    {
+      "title": "Engineering",
+      "icon": "code",
+      "items": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "PHP",
+        "MySQL",
+        "Responsive UI",
+        "Git & GitHub",
+        "Performance"
+      ]
+    },
+    {
+      "title": "Design",
+      "icon": "layout",
+      "items": [
+        "Figma",
+        "Wireframing",
+        "Design systems",
+        "Prototyping",
+        "Photoshop",
+        "Illustrator",
+        "Visual identity",
+        "UX flows"
+      ]
+    },
+    {
+      "title": "Motion & Video",
+      "icon": "video",
+      "items": [
+        "Premiere Pro",
+        "After Effects",
+        "DaVinci Resolve",
+        "Motion graphics",
+        "Color grading",
+        "Sound design",
+        "Story editing",
+        "Ad production"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "period": "2019 — Present",
+      "role": "Founder & Creative Director",
+      "org": "CC VIDEO Advertising",
+      "description": "Built and run a production studio delivering 1,000+ commercials, social videos and brand films — scripting, editing, motion graphics, color and sound."
+    },
+    {
+      "period": "2023 — Present",
+      "role": "Freelance Software Engineer & UI/UX Designer",
+      "org": "Independent",
+      "description": "Design and develop responsive web applications, dashboards and product interfaces for clients and personal products."
+    }
+  ],
+  "services": [
+    {
+      "number": "01",
+      "title": "Software Engineering",
+      "icon": "code",
+      "summary": "Web applications built to last — clean front-ends, solid data models and interfaces people can actually use.",
+      "items": [
+        "Web apps",
+        "Dashboards",
+        "APIs & databases",
+        "Performance"
+      ]
+    },
+    {
+      "number": "02",
+      "title": "UI / UX Design",
+      "icon": "layout",
+      "summary": "Interfaces shaped around real people: research, wireframes, design systems and clickable prototypes in Figma.",
+      "items": [
+        "Product UI",
+        "Design systems",
+        "Prototypes",
+        "UX audits"
+      ]
+    },
+    {
+      "number": "03",
+      "title": "Video Production",
+      "icon": "video",
+      "summary": "Ads, showreels and product stories with pace. From the first rough cut to the final grade and mix.",
+      "items": [
+        "Video ads",
+        "Showreels",
+        "Motion graphics",
+        "Color & sound"
+      ]
+    }
+  ],
+  "process": [
+    {
+      "number": "01",
+      "title": "Discover",
+      "description": "Understand the goal, the audience and the constraints before a single pixel moves."
+    },
+    {
+      "number": "02",
+      "title": "Design",
+      "description": "Map the flow, shape the interface and prototype the moments that matter."
+    },
+    {
+      "number": "03",
+      "title": "Build",
+      "description": "Ship responsive, accessible code — measured, tested and tuned for real devices."
+    },
+    {
+      "number": "04",
+      "title": "Deliver",
+      "description": "Polish, hand over and keep improving with clear documentation and support."
+    }
+  ],
+  "projects": [
+    {
+      "id": "you-cook-delivers",
+      "category": "software",
+      "title": "You Cook Delivers",
+      "description": "A creator-commerce platform where YouTube recipe creators sell their dishes directly to viewers — menu browsing, cart and order flow in one place.",
+      "year": "2024",
+      "thumbnail": "assets/projects/you-cook.jpg",
+      "featured": true,
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PHP",
+        "MySQL"
+      ],
+      "links": {
+        "github": "https://github.com/ChanukaNirmal/You-cook-Delivers",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "island-house",
+      "category": "software",
+      "title": "Island House Hotel",
+      "description": "A calm, image-led hotel website with responsive rooms, a gallery and a booking enquiry flow — built with vanilla HTML, CSS and JavaScript.",
+      "year": "2023",
+      "thumbnail": "assets/projects/island-house.jpg",
+      "featured": false,
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Responsive"
+      ],
+      "links": {
+        "github": "https://github.com/ChanukaNirmal/Island-House-Website",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "wesak-card-generator",
+      "category": "software",
+      "title": "Wesak Card Generator",
+      "description": "A seasonal web app for creating personalised Vesak greeting cards, with a PHP/MySQL backend and shareable card output.",
+      "year": "2023",
+      "thumbnail": "assets/projects/vesak.jpg",
+      "featured": false,
+      "tags": [
+        "PHP",
+        "MySQL",
+        "JavaScript",
+        "Creative"
+      ],
+      "links": {
+        "github": "https://github.com/ChanukaNirmal/Vesak-Card-Genarate-Website",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "attendlink",
+      "category": "software",
+      "title": "Attendlink",
+      "description": "A web-based student attendance management system with role-based dashboards, live attendance records and reporting.",
+      "year": "2024",
+      "thumbnail": "assets/projects/attendlink.jpg",
+      "featured": false,
+      "tags": [
+        "Web app",
+        "MySQL",
+        "UI/UX",
+        "Product demo"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": {
+        "provider": "youtube",
+        "url": "https://www.youtube.com/watch?v=QC3aBOltzC8",
+        "id": "QC3aBOltzC8"
+      },
+      "media": []
+    },
+    {
+      "id": "cineflux-ui",
+      "category": "ui",
+      "title": "Cineflux — Streaming App UI",
+      "description": "A dark, cinematic streaming interface designed for small screens — content-led hierarchy, poster grids and a frictionless player flow.",
+      "year": "2024",
+      "thumbnail": "assets/projects/cineflux.jpg",
+      "featured": true,
+      "tags": [
+        "Mobile UI",
+        "Figma",
+        "Design system",
+        "Android"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "attendlink-dashboard-ui",
+      "category": "ui",
+      "title": "Attendlink — Dashboard UI",
+      "description": "The dashboard layer of Attendlink: attendance at a glance, clean data tables and a reusable component set for the whole product.",
+      "year": "2024",
+      "thumbnail": "assets/projects/attendlink.jpg",
+      "featured": false,
+      "tags": [
+        "Dashboard",
+        "Data viz",
+        "Figma",
+        "UX"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "cc-video-advertising",
+      "category": "video",
+      "title": "CC VIDEO Advertising",
+      "description": "My production studio since 2019. Over 1,000 commercials, social videos and brand films edited, graded and delivered.",
+      "year": "2019 — Present",
+      "thumbnail": "assets/projects/cc-video.jpg",
+      "featured": true,
+      "tags": [
+        "Video editing",
+        "Motion graphics",
+        "Advertising"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": null,
+      "media": []
+    },
+    {
+      "id": "attendlink-product-demo",
+      "category": "video",
+      "title": "Attendlink — Product Demo",
+      "description": "A product walkthrough cut for Attendlink — screen recordings, motion callouts and a clean narrative rhythm.",
+      "year": "2024",
+      "thumbnail": "https://i.ytimg.com/vi/QC3aBOltzC8/maxresdefault.jpg",
+      "featured": false,
+      "tags": [
+        "Product demo",
+        "Editing",
+        "Motion graphics"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": {
+        "provider": "youtube",
+        "url": "https://www.youtube.com/watch?v=QC3aBOltzC8",
+        "id": "QC3aBOltzC8"
+      },
+      "media": []
+    }
+  ],
+  "contact": {
+    "endpoint": "",
+    "note": ""
+  },
+  "analytics": {
+    "endpoint": "",
+    "token": "",
+    "publicCount": false,
+    "publicLabel": "site visits"
+  }
+}
