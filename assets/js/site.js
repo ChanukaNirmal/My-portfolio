@@ -68,6 +68,10 @@
     return safeUrl(video.url);
   }
 
+  function driveThumbnail(id, size) {
+    return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + size;
+  }
+
   function thumbnailOf(project) {
     const thumb = safeUrl(project.thumbnail);
     if (thumb) return thumb;
@@ -75,6 +79,7 @@
     if (video && video.provider === "youtube" && video.id) {
       return "https://i.ytimg.com/vi/" + video.id + "/maxresdefault.jpg";
     }
+    if (video && video.provider === "drive" && video.id) return driveThumbnail(video.id, 1280);
     return PLACEHOLDER;
   }
 
@@ -83,6 +88,7 @@
     if (video && video.provider === "youtube" && video.id) {
       return "https://i.ytimg.com/vi/" + video.id + "/hqdefault.jpg";
     }
+    if (video && video.provider === "drive" && video.id) return driveThumbnail(video.id, 640);
     return PLACEHOLDER;
   }
 
@@ -457,9 +463,11 @@
         '<section class="dialog-section"><div class="dialog-section-head"><h3>Watch</h3><span>' +
         (video.provider === "drive" ? "Google Drive" : video.provider === "youtube" ? "YouTube" : "Video") +
         '</span></div><div class="dialog-video"><button class="video-poster" type="button" data-play-video data-provider="' +
-        esc(video.provider) + '" data-video-id="' + esc(video.id) + '" aria-label="Play ' + esc(project.title) + '">' +
+        esc(video.provider) + '" data-video-id="' + esc(video.id) + '" data-url="' + esc(video.url) + '" aria-label="Play ' + esc(project.title) + '">' +
         '<img src="' + esc(poster) + '" alt="" data-fallback="' + esc(thumbnailFallback(project)) + '">' +
-        '<span class="play-badge">' + icon("play") + "</span></button></div></section>";
+        '<span class="video-cta">' + icon("play") + "<span>Play video</span></span></button></div>" +
+        '<p class="video-note">Having trouble playing? <a href="' + esc(safeUrl(video.url) || "#") + '" target="_blank" rel="noopener noreferrer">Open in ' +
+        (video.provider === "drive" ? "Google Drive" : video.provider === "youtube" ? "YouTube" : "a new tab") + " " + icon("external") + "</a></p></section>";
     } else if (project.category === "video") {
       videoSection =
         '<section class="dialog-section"><div class="media-note">The full showreel is available on request — ' +
