@@ -204,6 +204,54 @@
   ],
   "projects": [
     {
+      "id": "nowz1-pos-offline-android-point-of-sale-system",
+      "category": "software",
+      "title": "NowZ1 POS — Offline Android Point-of-Sale System",
+      "description": "Overview:\nNowZ1 POS is a lightweight, 100% offline mobile Point-of-Sale application designed to empower small and medium-sized retail businesses to digitize their daily operations without relying on constant internet connectivity or recurring subscription fees.\n\nThe Challenge:\nMany local shop owners and small vendors still rely on manual ledger books due to high monthly software costs, complex interfaces, and unstabl",
+      "year": "2026",
+      "thumbnail": "assets/uploads/thumb-project-5sz4a4.webp",
+      "featured": true,
+      "tags": [
+        "React"
+      ],
+      "links": {
+        "github": "https://github.com/ChanukaNirmal/my-android-pos-app",
+        "figma": "",
+        "live": "https://nowz1posapp.chanukanirmal899.workers.dev/"
+      },
+      "video": null,
+      "media": [
+        {
+          "type": "image",
+          "url": "assets/uploads/project-cb49c1.webp",
+          "name": "Tilted Smartphone Reports Dashboard.png",
+          "width": 1024,
+          "height": 1536
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-ab22g0.webp",
+          "name": "Floating Smartphone Inventory App Mockup.png",
+          "width": 1024,
+          "height": 1536
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-tv0nul.webp",
+          "name": "Angled Smartphone Invoice Mockup.png",
+          "width": 1024,
+          "height": 1536
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-sxpac3.webp",
+          "name": "Finance Dashboard Phone Mockup.png",
+          "width": 1024,
+          "height": 1536
+        }
+      ]
+    },
+    {
       "id": "cassette-live-in-concert-ai-powered-sinhala-vide",
       "category": "video",
       "title": "Cassette – Live in Concert | AI-Powered Sinhala Video Advertisement",
