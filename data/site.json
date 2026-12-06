@@ -204,6 +204,31 @@
   ],
   "projects": [
     {
+      "id": "cassette-live-in-concert-ai-powered-sinhala-vide",
+      "category": "video",
+      "title": "Cassette – Live in Concert | AI-Powered Sinhala Video Advertisement",
+      "description": "Created a creative Sinhala video advertisement for Cassette – Live in Concert, using AI-generated characters and innovative visual storytelling. Combined AI character visuals, professional video editing, animation, and Sinhala content to create an engaging promotional experience that captures the excitement and atmosphere of a live musical event.",
+      "year": "2026",
+      "thumbnail": "assets/uploads/thumb-project-7qrf7w.webp",
+      "featured": false,
+      "tags": [
+        "AI",
+        "Video",
+        "AD"
+      ],
+      "links": {
+        "github": "",
+        "figma": "",
+        "live": ""
+      },
+      "video": {
+        "provider": "drive",
+        "url": "https://drive.google.com/file/d/19aopFevqs-tM5rAoAj9BR0PI-RQrba9o/view?usp=sharing",
+        "id": "19aopFevqs-tM5rAoAj9BR0PI-RQrba9o"
+      },
+      "media": []
+    },
+    {
       "id": "you-cook-delivers",
       "category": "software",
       "title": "You Cook Delivers",
