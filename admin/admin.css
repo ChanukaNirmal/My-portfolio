@@ -428,6 +428,39 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--accent); b
 .media-drop p { font-size: 0.8rem; }
 .media-drop p b { display: block; color: var(--text); font-weight: 500; }
 .media-drop p span { color: var(--muted-2); font-size: 0.68rem; }
+
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bulk-dialog { width: min(780px, calc(100vw - 32px)); }
+.bulk-tabs { display: flex; flex-wrap: wrap; margin-bottom: 18px; }
+.bulk-panel { display: grid; gap: 10px; margin-bottom: 14px; }
+.bulk-panel[hidden], .bulk-options[hidden] { display: none; }
+.bulk-options { margin-bottom: 14px; }
+.bulk-options .hint { grid-column: span 2; }
+.bulk-actions { margin-bottom: 4px; }
+.bulk-list { display: grid; gap: 6px; margin-top: 10px; }
+.bulk-list:empty { display: none; }
+.bulk-toolbar { padding: 4px 2px 6px; }
+.bulk-row {
+  display: grid; grid-template-columns: auto 64px minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.015);
+}
+.bulk-row:hover { border-color: var(--accent-line); }
+.bulk-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.bulk-row.is-invalid { opacity: 0.55; cursor: not-allowed; }
+.bulk-thumb {
+  display: grid; place-items: center; width: 64px; height: 40px; overflow: hidden;
+  border-radius: 8px; background: var(--surface); color: var(--muted-2);
+}
+.bulk-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bulk-thumb .icon { width: 16px; height: 16px; }
+.bulk-info { display: grid; gap: 2px; min-width: 0; }
+.bulk-info b { overflow: hidden; font-weight: 500; font-size: 0.84rem; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-info small { color: var(--muted-2); font-size: 0.68rem; line-height: 1.45; }
+.bulk-info small.issue { color: var(--danger); }
+@media (max-width: 640px) {
+  .bulk-options .hint { grid-column: auto; }
+}
 .media-list { display: grid; gap: 8px; margin-top: 10px; }
 .media-item { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .media-item img { width: 44px; height: 32px; border-radius: 5px; object-fit: cover; }

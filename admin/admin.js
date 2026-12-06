@@ -400,6 +400,7 @@
     $$("[data-add-project]").forEach((button) => button.addEventListener("click", () => openProjectEditor()));
     $("#projectRows").addEventListener("click", onProjectRowClick);
     initProjectEditor();
+    initBulk();
     initProfile();
     initContent();
     initPublish();
@@ -956,8 +957,442 @@
     toast("Project removed from the draft.");
   }
 
+  /* ---------- bulk import (YouTube / Google Drive / Excel) ---------- */
+  const GOOGLE_KEY_STORAGE = "cs.admin.googleKey.v1";
+  const SHEETJS_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+  const BULK_LIMIT = 300;
+  const EXCEL_COLUMNS = {
+    category: ["category", "type"], title: ["title", "name", "projectname"], description: ["description", "desc"],
+    year: ["year"], tags: ["tags"], thumbnail: ["thumbnail", "image", "thumb"], github: ["github"],
+    figma: ["figma"], live: ["live", "liveurl", "demo"], video: ["video", "videourl", "youtube", "drive"], featured: ["featured", "feature"]
+  };
+  const bulk = { source: "youtube", items: [], busy: false };
+  const bulkEl = (id) => document.getElementById(id);
+
+  function loadSheetJS() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = SHEETJS_URL;
+      script.async = true;
+      script.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(new Error("The Excel reader did not load.")));
+      script.onerror = () => reject(new Error("Could not load the Excel reader. Check your internet connection."));
+      document.head.appendChild(script);
+    });
+  }
+
+  function setBulkStatus(text, type = "") {
+    const el = bulkEl("bulkStatus");
+    el.textContent = text;
+    el.classList.toggle("is-error", type === "error");
+  }
+
+  function cleanText(value, max) {
+    return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  function bulkProject(fields) {
+    return Object.assign(newProject(), {
+      category: fields.category,
+      title: cleanText(fields.title, 90),
+      description: cleanText(fields.description, 420),
+      year: fields.year || String(new Date().getFullYear()),
+      thumbnail: fields.thumbnail || "",
+      tags: fields.tags || [],
+      links: Object.assign({ github: "", figma: "", live: "" }, fields.links || {}),
+      video: fields.video || null,
+      featured: Boolean(fields.featured)
+    });
+  }
+
+  function fillDescription(project) {
+    if (project.description.length < 12) {
+      project.description = project.title + (project.category === "video" ? " \u2014 video project." : " \u2014 " + CATEGORIES[project.category] + " project.");
+    }
+  }
+
+  function bulkIssues(project) {
+    const issues = [];
+    if (project.title.length < 2) issues.push("Missing title");
+    if (project.description.length < 12) issues.push("Description needs 12+ characters");
+    if (project.category === "video" && !project.video) issues.push("Video projects need a YouTube or Drive link");
+    if (project.video && project.video.provider === "link") issues.push("Video must be a YouTube or Drive link");
+    if (project.thumbnail && !/^https?:\/\//i.test(project.thumbnail)) issues.push("Thumbnail must be an https:// link");
+    Object.keys(project.links).forEach((key) => {
+      if (project.links[key] && !/^https?:\/\//i.test(project.links[key])) issues.push(key + " link must start with https://");
+    });
+    return issues;
+  }
+
+  function parseYouTubeLink(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return null;
+    let url;
+    try { url = new URL(/^https?:\/\//i.test(text) ? text : "https://" + text); } catch (error) { return null; }
+    if (!/(^|\.)youtube\.com$|^youtu\.be$/i.test(url.hostname)) return null;
+    const list = url.searchParams.get("list");
+    if (list) return { type: "playlist", id: list };
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts[0] === "channel" && parts[1]) return { type: "channel", id: parts[1] };
+    if (parts[0] && parts[0].startsWith("@")) return { type: "handle", id: parts[0] };
+    if (parts[0] === "user" && parts[1]) return { type: "user", id: parts[1] };
+    if (parts[0] === "c" && parts[1]) return { type: "custom", id: parts[1] };
+    return null;
+  }
+
+  function parseDriveFolder(raw) {
+    const text = String(raw || "").trim();
+    const match = text.match(/folders\/([A-Za-z0-9_-]{10,})/);
+    if (match) return match[1];
+    return /^[A-Za-z0-9_-]{20,}$/.test(text) ? text : "";
+  }
+
+  async function apiGet(base, params, key) {
+    const url = new URL(base);
+    Object.keys(params).forEach((name) => {
+      if (params[name] !== "" && params[name] != null) url.searchParams.set(name, params[name]);
+    });
+    url.searchParams.set("key", key);
+    let response;
+    try {
+      response = await fetch(url);
+    } catch (error) {
+      throw new Error("Could not reach Google. Check your internet connection and API key restrictions.");
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error((data.error && data.error.message) || ("Google API error " + response.status + "."));
+    }
+    return data;
+  }
+
+  async function resolveChannelId(link, key) {
+    if (link.type === "channel") return link.id;
+    let data;
+    if (link.type === "custom") {
+      data = await apiGet("https://www.googleapis.com/youtube/v3/search", { part: "snippet", type: "channel", q: link.id, maxResults: 1 }, key);
+      const hit = data.items && data.items[0];
+      if (hit) return (hit.id && hit.id.channelId) || hit.snippet.channelId;
+    } else {
+      const params = link.type === "handle" ? { part: "id", forHandle: link.id } : { part: "id", forUsername: link.id };
+      data = await apiGet("https://www.googleapis.com/youtube/v3/channels", params, key);
+      if (data.items && data.items[0]) return data.items[0].id;
+    }
+    throw new Error("Could not find that YouTube channel. Try the channel link from the channel's About page.");
+  }
+
+  async function fetchYouTube(key) {
+    const link = parseYouTubeLink(bulkEl("ytLink").value);
+    if (!link) throw new Error("Paste a YouTube channel link (youtube.com/@name or /channel/UC\u2026) or a playlist link.");
+    let playlistId = link.type === "playlist" ? link.id : "";
+    if (!playlistId) {
+      const channelId = await resolveChannelId(link, key);
+      const data = await apiGet("https://www.googleapis.com/youtube/v3/channels", { part: "contentDetails", id: channelId }, key);
+      const uploads = data.items && data.items[0] && data.items[0].contentDetails.relatedPlaylists.uploads;
+      if (!uploads) throw new Error("Could not read the uploads list for that channel.");
+      playlistId = uploads;
+    }
+    const category = bulkEl("bulkCategory").value;
+    const projects = [];
+    let pageToken = "";
+    do {
+      const data = await apiGet("https://www.googleapis.com/youtube/v3/playlistItems", { part: "snippet,contentDetails", playlistId, maxResults: 50, pageToken }, key);
+      (data.items || []).forEach((entry) => {
+        const videoId = entry.contentDetails && entry.contentDetails.videoId;
+        const snippet = entry.snippet || {};
+        if (!videoId || /^(Private|Deleted) video$/.test(snippet.title || "")) return;
+        const project = bulkProject({
+          category,
+          title: snippet.title,
+          description: snippet.description,
+          year: String(entry.contentDetails.videoPublishedAt || snippet.publishedAt || "").slice(0, 4),
+          thumbnail: "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg",
+          video: { provider: "youtube", url: "https://www.youtube.com/watch?v=" + videoId, id: videoId }
+        });
+        fillDescription(project);
+        projects.push(project);
+      });
+      pageToken = data.nextPageToken || "";
+      setBulkStatus("Found " + projects.length + " videos so far\u2026");
+    } while (pageToken && projects.length < BULK_LIMIT);
+    return projects.slice(0, BULK_LIMIT);
+  }
+
+  async function fetchDrive(key) {
+    const folderId = parseDriveFolder(bulkEl("driveLink").value);
+    if (!folderId) throw new Error("Paste a Google Drive folder link (drive.google.com/drive/folders/\u2026).");
+    const files = [];
+    let pageToken = "";
+    do {
+      const data = await apiGet("https://www.googleapis.com/drive/v3/files", {
+        q: "'" + folderId + "' in parents and trashed = false",
+        fields: "nextPageToken,files(id,name,mimeType,createdTime,description)",
+        pageSize: 1000,
+        pageToken,
+        supportsAllDrives: true,
+        includeItemsFromAllDrives: true
+      }, key);
+      files.push(...(data.files || []));
+      pageToken = data.nextPageToken || "";
+    } while (pageToken);
+    const category = bulkEl("bulkCategory").value;
+    const videos = files.filter((file) => /^video\//.test(file.mimeType || ""));
+    const images = files.filter((file) => /^image\//.test(file.mimeType || ""));
+    const baseName = (name) => String(name || "").replace(/\.[^.]+$/, "").trim();
+    const thumbFor = (id) => "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1280";
+    const yearOf = (file) => String(file.createdTime || "").slice(0, 4);
+    let projects;
+    if (videos.length) {
+      const imageByName = new Map();
+      images.forEach((image) => {
+        const key2 = baseName(image.name).toLowerCase();
+        if (!imageByName.has(key2)) imageByName.set(key2, image);
+      });
+      projects = videos.map((file) => {
+        const image = imageByName.get(baseName(file.name).toLowerCase());
+        const project = bulkProject({
+          category,
+          title: baseName(file.name),
+          description: file.description,
+          year: yearOf(file),
+          thumbnail: thumbFor(image ? image.id : file.id),
+          video: { provider: "drive", url: "https://drive.google.com/file/d/" + file.id + "/view", id: file.id }
+        });
+        fillDescription(project);
+        return project;
+      });
+    } else {
+      projects = images.map((file) => {
+        const project = bulkProject({ category, title: baseName(file.name), description: file.description, year: yearOf(file), thumbnail: thumbFor(file.id) });
+        fillDescription(project);
+        return project;
+      });
+    }
+    return projects.slice(0, BULK_LIMIT);
+  }
+
+  function parseExcelCategory(value) {
+    const text = String(value || "").toLowerCase();
+    if (/video/.test(text)) return "video";
+    if (/\bui\b|design/.test(text)) return "ui";
+    if (/soft|dev/.test(text)) return "software";
+    return "";
+  }
+
+  async function readExcelFile(file) {
+    setBulkStatus("Reading " + file.name + "\u2026");
+    const XLSX = await loadSheetJS();
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
+    if (!rows.length) throw new Error("The first sheet is empty.");
+    const headers = Object.keys(rows[0]);
+    const columns = {};
+    Object.keys(EXCEL_COLUMNS).forEach((field) => {
+      columns[field] = headers.find((header) => EXCEL_COLUMNS[field].includes(header.toLowerCase().replace(/[^a-z]/g, ""))) || "";
+    });
+    if (!columns.title) throw new Error("No Title column found. Download the template to see the expected columns.");
+    const items = [];
+    rows.forEach((row, index) => {
+      const get = (field) => (columns[field] ? String(row[columns[field]] == null ? "" : row[columns[field]]).trim() : "");
+      if (!Object.keys(columns).some((field) => get(field))) return;
+      const category = parseExcelCategory(get("category"));
+      const year = get("year").match(/\d{4}/);
+      const project = bulkProject({
+        category: category || "software",
+        title: get("title"),
+        description: get("description"),
+        year: year ? year[0] : "",
+        tags: get("tags").split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 6),
+        thumbnail: get("thumbnail"),
+        links: { github: get("github"), figma: get("figma"), live: get("live") },
+        video: parseVideoUrl(get("video")),
+        featured: /^(yes|y|true|1|x)$/i.test(get("featured"))
+      });
+      const issues = bulkIssues(project);
+      if (!category) issues.unshift("Category must be software, ui or video");
+      items.push({ project, issues, include: issues.length === 0, row: index + 2 });
+    });
+    return items;
+  }
+
+  function renderBulkList() {
+    const list = bulkEl("bulkList");
+    if (!bulk.items.length) {
+      list.innerHTML = "";
+      updateBulkFoot();
+      return;
+    }
+    list.innerHTML = '<div class="bulk-toolbar"><label class="check"><input type="checkbox" id="bulkAll" checked><span>Select all valid</span></label></div>' +
+      bulk.items.map((item, index) => {
+        const project = item.project;
+        const invalid = item.issues.length > 0;
+        const thumb = project.thumbnail ? '<img src="' + esc(project.thumbnail) + '" alt="" loading="lazy">' : icon("video");
+        const meta = CATEGORIES[project.category] + (project.year ? " \u00b7 " + esc(project.year) : "") + (item.row ? " \u00b7 row " + item.row : "");
+        return '<label class="bulk-row' + (invalid ? " is-invalid" : "") + '">' +
+          '<input type="checkbox" data-bulk-index="' + index + '"' + (item.include ? " checked" : "") + (invalid ? " disabled" : "") + ">" +
+          '<span class="bulk-thumb">' + thumb + "</span>" +
+          '<span class="bulk-info"><b>' + esc(project.title || "(no title)") + "</b><small>" + meta + "</small>" +
+          (invalid ? '<small class="issue">' + esc(item.issues.join(" \u00b7 ")) + "</small>" : "") + "</span></label>";
+      }).join("");
+    updateBulkFoot();
+  }
+
+  function updateBulkFoot() {
+    const selected = bulk.items.filter((item) => item.include).length;
+    const invalid = bulk.items.filter((item) => item.issues.length).length;
+    bulkEl("bulkAdd").disabled = !selected;
+    bulkEl("bulkCount").textContent = bulk.items.length
+      ? selected + " of " + bulk.items.length + " selected" + (invalid ? " \u00b7 " + invalid + " need fixing" : "")
+      : "";
+    const all = bulkEl("bulkAll");
+    if (all) {
+      const valid = bulk.items.filter((item) => !item.issues.length);
+      all.checked = valid.length > 0 && valid.every((item) => item.include);
+    }
+  }
+
+  function setBulkItems(items) {
+    bulk.items = items;
+    renderBulkList();
+    if (!bulk.items.length) setBulkStatus("Nothing found to import.", "error");
+    else setBulkStatus(bulk.items.length + " item(s) ready. Untick anything you don\u2019t want, then add to the draft.");
+  }
+
+  function setBulkBusy(value) {
+    bulk.busy = value;
+    const button = bulkEl("bulkFetch");
+    button.disabled = value;
+    button.textContent = value ? "Working\u2026" : "Fetch projects";
+  }
+
+  async function runBulkFetch() {
+    if (bulk.busy) return;
+    const key = bulkEl("googleKey").value.trim();
+    if (!key) { setBulkStatus("Paste your Google API key first.", "error"); bulkEl("googleKey").focus(); return; }
+    localStorage.setItem(GOOGLE_KEY_STORAGE, key);
+    setBulkBusy(true);
+    setBulkStatus("Fetching from " + (bulk.source === "youtube" ? "YouTube" : "Google Drive") + "\u2026");
+    try {
+      const projects = bulk.source === "youtube" ? await fetchYouTube(key) : await fetchDrive(key);
+      setBulkItems(projects.map((project) => {
+        const issues = bulkIssues(project);
+        return { project, issues, include: issues.length === 0, row: 0 };
+      }));
+    } catch (error) {
+      bulk.items = [];
+      renderBulkList();
+      setBulkStatus(error.message || "Import failed.", "error");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function onExcelChosen(file) {
+    if (!file) return;
+    bulk.items = [];
+    renderBulkList();
+    try {
+      setBulkItems(await readExcelFile(file));
+    } catch (error) {
+      setBulkStatus(error.message || "Could not read that file.", "error");
+    }
+  }
+
+  function setBulkSource(source) {
+    bulk.source = source;
+    $$("[data-bulk-source]").forEach((button) => button.classList.toggle("is-active", button.getAttribute("data-bulk-source") === source));
+    $$("[data-bulk-panel]").forEach((panel) => { panel.hidden = panel.getAttribute("data-bulk-panel") !== source; });
+    bulkEl("bulkOptions").hidden = source === "excel";
+    bulkEl("bulkFetch").hidden = source === "excel";
+    bulk.items = [];
+    renderBulkList();
+    setBulkStatus("");
+  }
+
+  function openBulkDialog() {
+    bulkEl("googleKey").value = localStorage.getItem(GOOGLE_KEY_STORAGE) || "";
+    bulkEl("excelInput").value = "";
+    setBulkSource(bulk.source);
+    const dialog = bulkEl("bulkDialog");
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add("is-locked");
+  }
+
+  function addBulkToDraft() {
+    const chosen = bulk.items.filter((item) => item.include && !item.issues.length);
+    if (!chosen.length) return;
+    const ids = new Set(state.content.projects.map((project) => project.id));
+    const fresh = chosen.map((item) => {
+      const base = slugify(item.project.title);
+      let id = base;
+      let n = 2;
+      while (ids.has(id)) { id = base + "-" + n; n += 1; }
+      ids.add(id);
+      item.project.id = id;
+      return item.project;
+    });
+    state.content.projects.unshift(...fresh);
+    saveDraft();
+    renderProjects();
+    renderOverview();
+    bulk.items = [];
+    renderBulkList();
+    bulkEl("bulkDialog").close();
+    toast(fresh.length + " project(s) added to the draft.");
+  }
+
+  async function downloadExcelTemplate() {
+    const XLSX = await loadSheetJS();
+    const header = ["Category", "Title", "Description", "Year", "Tags", "Thumbnail", "GitHub", "Figma", "Live", "Video", "Featured"];
+    const rows = [
+      header,
+      ["software", "AttendLink \u2014 student attendance platform", "A web app that tracks attendance with QR check-ins for university courses.", "2025", "React, Supabase, PWA", "https://example.com/cover.jpg", "https://github.com/your-name/attendlink", "", "https://example.com", "", "yes"],
+      ["ui", "Fintech dashboard redesign", "Dashboard concept for a personal finance app, focused on clarity of spending data.", "2024", "Figma, UX, Dashboard", "", "", "https://www.figma.com/file/your-file-id", "", "", "no"],
+      ["video", "Motion reel 2025", "Edited short-form reel for a local brand campaign.", "2025", "Editing, Motion", "", "", "", "", "https://youtu.be/your-video-id", "no"]
+    ];
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
+    sheet["!cols"] = header.map((name, i) => ({ wch: i === 1 ? 44 : i === 2 ? 64 : 20 }));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Projects");
+    XLSX.writeFile(workbook, "portfolio-projects-template.xlsx");
+  }
+
+  function initBulk() {
+    $("#bulkOpen").addEventListener("click", openBulkDialog);
+    $$("[data-bulk-source]").forEach((button) => button.addEventListener("click", () => setBulkSource(button.getAttribute("data-bulk-source"))));
+    bulkEl("bulkFetch").addEventListener("click", runBulkFetch);
+    bulkEl("bulkAdd").addEventListener("click", addBulkToDraft);
+    bulkEl("excelTemplate").addEventListener("click", () => {
+      downloadExcelTemplate().catch((error) => setBulkStatus(error.message, "error"));
+    });
+    const drop = bulkEl("excelDrop");
+    const input = bulkEl("excelInput");
+    drop.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => { onExcelChosen(input.files[0]); });
+    drop.addEventListener("dragover", (event) => { event.preventDefault(); drop.classList.add("is-over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+    drop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drop.classList.remove("is-over");
+      onExcelChosen(event.dataTransfer.files[0]);
+    });
+    bulkEl("bulkList").addEventListener("change", (event) => {
+      if (event.target.id === "bulkAll") {
+        bulk.items.forEach((item) => { if (!item.issues.length) item.include = event.target.checked; });
+        renderBulkList();
+        return;
+      }
+      const index = event.target.getAttribute("data-bulk-index");
+      if (index != null && bulk.items[index]) bulk.items[index].include = event.target.checked;
+      updateBulkFoot();
+    });
+    bulkEl("bulkDialog").addEventListener("click", (event) => { if (event.target === bulkEl("bulkDialog")) bulkEl("bulkDialog").close(); });
+    bulkEl("bulkDialog").addEventListener("close", syncBodyLock);
+  }
+
   function syncBodyLock() {
-    const open = Boolean(($("#projectEditor") && $("#projectEditor").open) || ($("#confirmDialog") && $("#confirmDialog").open));
+    const open = Boolean(($("#projectEditor") && $("#projectEditor").open) || ($("#confirmDialog") && $("#confirmDialog").open) || ($("#bulkDialog") && $("#bulkDialog").open));
     document.body.classList.toggle("is-locked", open);
   }
 

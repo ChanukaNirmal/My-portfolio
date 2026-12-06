@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=2026-12-05b">
+  <link rel="stylesheet" href="admin.css?v=2026-12-05c">
 </head>
 <body>
   <div class="admin-aurora" aria-hidden="true"></div>
@@ -124,7 +124,10 @@
         <section class="view" data-view-panel="projects">
           <div class="view-head compact">
             <div><p class="eyebrow">Portfolio</p><h2>Projects</h2><p>Add, edit and order the work shown on the site. Changes are saved to a local draft first.</p></div>
-            <button class="btn btn-primary" id="addProject"><svg class="icon"><use href="../assets/icons.svg#i-plus"></use></svg>New project</button>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="bulkOpen"><svg class="icon"><use href="../assets/icons.svg#i-layers"></use></svg>Bulk add</button>
+              <button class="btn btn-primary" id="addProject"><svg class="icon"><use href="../assets/icons.svg#i-plus"></use></svg>New project</button>
+            </div>
           </div>
           <div class="toolbar">
             <label class="search-field"><svg class="icon"><use href="../assets/icons.svg#i-search"></use></svg><input id="projectSearch" type="search" placeholder="Search projects…" autocomplete="off"></label>
@@ -410,6 +413,53 @@
     </form>
   </dialog>
 
+  <dialog class="dialog bulk-dialog" id="bulkDialog" aria-labelledby="bulkTitle">
+    <header class="dialog-head">
+      <div><p class="eyebrow">Bulk add</p><h2 id="bulkTitle">Import projects</h2></div>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close"><svg class="icon"><use href="../assets/icons.svg#i-close"></use></svg></button>
+    </header>
+    <div class="dialog-body">
+      <div class="segmented bulk-tabs" role="group" aria-label="Import source">
+        <button class="is-active" type="button" data-bulk-source="youtube">YouTube channel</button>
+        <button type="button" data-bulk-source="drive">Google Drive folder</button>
+        <button type="button" data-bulk-source="excel">Excel sheet</button>
+      </div>
+
+      <div class="bulk-panel" data-bulk-panel="youtube">
+        <label class="field"><span>Channel or playlist link</span><input id="ytLink" type="url" placeholder="https://www.youtube.com/@yourchannel" autocomplete="off"></label>
+        <p class="hint">Every public upload on the channel (or every video in the playlist) is listed. Untick any you don’t want before adding.</p>
+      </div>
+      <div class="bulk-panel" data-bulk-panel="drive" hidden>
+        <label class="field"><span>Folder link</span><input id="driveLink" type="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"></label>
+        <p class="hint">Each video file becomes one video project. A same-named image is used as its thumbnail. If the folder has no videos, each image becomes a project. The folder must be shared as “Anyone with the link”.</p>
+      </div>
+      <div class="bulk-panel" data-bulk-panel="excel" hidden>
+        <div class="media-drop" id="excelDrop">
+          <svg class="icon"><use href="../assets/icons.svg#i-file"></use></svg>
+          <p><b>Choose an Excel or CSV file</b><span>.xlsx, .xls or .csv · one row per project</span></p>
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" hidden>
+        </div>
+        <p class="hint">Columns: Category (software / ui / video), Title, Description, Year, Tags, Thumbnail (image URL), GitHub, Figma, Live, Video (YouTube or Drive link), Featured (yes/no). Category, Title and Description are required. <button class="text-link" type="button" id="excelTemplate"><svg class="icon"><use href="../assets/icons.svg#i-download"></use></svg>Download template</button></p>
+      </div>
+
+      <div class="field-grid bulk-options" id="bulkOptions">
+        <label class="field"><span>Category</span><select id="bulkCategory"><option value="video">Video</option><option value="software">Software</option><option value="ui">UI design</option></select></label>
+        <label class="field" id="apiKeyWrap"><span>Google API key</span><input id="googleKey" type="password" autocomplete="off" placeholder="AIza…"></label>
+        <p class="hint span-2" id="apiKeyHint">Needs a Google API key with the YouTube Data API v3 (for channels) or Google Drive API enabled. Create one at console.cloud.google.com → APIs &amp; Services → Credentials. The key is saved in this browser only.</p>
+      </div>
+
+      <div class="bulk-actions"><button class="btn btn-primary" type="button" id="bulkFetch">Fetch projects</button></div>
+      <p class="form-status" id="bulkStatus"></p>
+      <div class="bulk-list" id="bulkList"></div>
+    </div>
+    <footer class="dialog-foot">
+      <span class="hint" id="bulkCount"></span>
+      <div class="dialog-foot-right">
+        <button class="btn btn-primary" type="button" id="bulkAdd" disabled>Add to draft</button>
+      </div>
+    </footer>
+  </dialog>
+
   <dialog class="dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
     <div class="confirm-body">
       <span class="confirm-icon"><svg class="icon"><use href="../assets/icons.svg#i-alert"></use></svg></span>
@@ -423,6 +473,6 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="admin.js?v=2026-12-05"></script>
+  <script src="admin.js?v=2026-12-05b"></script>
 </body>
 </html>
