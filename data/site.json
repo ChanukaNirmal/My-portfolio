@@ -204,6 +204,112 @@
   ],
   "projects": [
     {
+      "id": "punyanuumodana-digital-buddhist-appreciation-app",
+      "category": "software",
+      "title": "Punyanuumodana – Digital Buddhist Appreciation App",
+      "description": "Project Overview\n\nPunyanuumodana is a digital application designed to help Buddhist temples create and share beautiful appreciation certificates with devotees who contribute financial or material support towards religious activities, temple construction, and other charitable purposes.\n\nThe application allows users to create personalized Punyanuumodana certificates and export them in PNG or PDF formats. Certificates c",
+      "year": "2026",
+      "thumbnail": "assets/uploads/thumb-project-u1vukb.webp",
+      "featured": true,
+      "tags": [],
+      "links": {
+        "github": "https://github.com/ChanukaNirmal/Punyanumodana-web-app",
+        "figma": "",
+        "live": "https://punyanumodana-app.vercel.app/"
+      },
+      "video": {
+        "provider": "youtube",
+        "url": "https://youtu.be/rptnkJOl7gk  පුණ්‍යානුමෝදනා App එක ක්‍රියා කරන ආකාරය සරලව..",
+        "id": "rptnkJOl7gk"
+      },
+      "media": [
+        {
+          "type": "image",
+          "url": "assets/uploads/project-wgeyxc.webp",
+          "name": "B.png",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-y4d0kx.webp",
+          "name": "d2560277-85df-4ee0-a56b-0ef492afa617.png",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-qeqdbn.webp",
+          "name": "Golden Buddhist Temple Ceremony Poster.png",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-r74o6d.webp",
+          "name": "Golden Buddhist Tribute Poster with Lotus and Stupa.png",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-cgg6yr.webp",
+          "name": "WhatsApp Image 2026-11-30 at 6.51.12 PM.jpeg",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-paw60r.webp",
+          "name": "punyanumodana.png",
+          "width": 1254,
+          "height": 1254
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-6bku3f.webp",
+          "name": "WhatsApp Image 2026-11-29 at 6.50.46 PM.jpeg",
+          "width": 738,
+          "height": 1600
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-f78q62.webp",
+          "name": "Sinhala Spiritual Web App Promotion.png",
+          "width": 941,
+          "height": 1672
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-7gyzti.webp",
+          "name": "WhatsApp Image 2026-11-27 at 9.19.54 PM.jpeg",
+          "width": 738,
+          "height": 1600
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-hdf4oh.webp",
+          "name": "Screenshot 2026-11-27 203039.jpg",
+          "width": 1063,
+          "height": 324
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-lziid7.webp",
+          "name": "Golden Temple Punyanumodana Poster.png",
+          "width": 1122,
+          "height": 1402
+        },
+        {
+          "type": "image",
+          "url": "assets/uploads/project-0gwatu.webp",
+          "name": "Sri Lankan Buddhist Punyānumodana Poster Template.png",
+          "width": 1122,
+          "height": 1402
+        }
+      ]
+    },
+    {
       "id": "nowz1-pos-offline-android-point-of-sale-system",
       "category": "software",
       "title": "NowZ1 POS — Offline Android Point-of-Sale System",
@@ -440,7 +546,7 @@
       "title": "Attendlink — Product Demo",
       "description": "A product walkthrough cut for Attendlink — screen recordings, motion callouts and a clean narrative rhythm.",
       "year": "2024",
-      "thumbnail": "https://i.ytimg.com/vi/QC3aBOltzC8/maxresdefault.jpg",
+      "thumbnail": "assets/uploads/thumb-attendlink-product-demo-j7ceg7.webp",
       "featured": false,
       "tags": [
         "Product demo",
